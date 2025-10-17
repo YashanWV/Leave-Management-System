@@ -1,19 +1,12 @@
-import { useEffect, useState } from "react";
+import { useAppSelector } from "../hooks";
 
 export default function DashboardPage() {
-  const [health, setHealth] = useState<string>("...");
-
-  useEffect(() => {
-    fetch("http://localhost:8080/api/health")
-      .then((r) => r.text())
-      .then(setHealth)
-      .catch(() => setHealth("unreachable"));
-  }, []);
+  const { username, role } = useAppSelector((s) => s.auth);
 
   return (
     <section style={{ padding: 24 }}>
       <h2>Dashboard</h2>
-      <p>Backend health: {health}</p>
+      <p>Role: {role}</p>
     </section>
   );
 }

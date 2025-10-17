@@ -44,3 +44,10 @@ Response:
     "role": "EMPLOYEE"
 }
 ```
+
+### Frontend Auth (React + Redux Toolkit)
+
+- `.env` → `VITE_API_BASE_URL=http://localhost:8080/api`
+- State shape: `{ isAuthenticated, token, username, role, loading, error }`
+- Async flow: `loginUser` thunk → POST `/api/login` → on success, store session & redirect.
+- Route guard: `ProtectedRoute` checks `auth.isAuthenticated`.

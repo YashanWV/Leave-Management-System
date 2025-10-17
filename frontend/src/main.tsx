@@ -3,15 +3,47 @@ import ReactDOM from "react-dom/client";
 import { Provider } from "react-redux";
 import { store } from "./app/store";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import App from "./App";
+import NavBar from "./components/NavBar";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
-import "./styles/globals.css";
+import ProtectedRoute from "./routes/ProtectedRoute";
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <NavBar />
+      {children}
+    </>
+  );
+}
 
 const router = createBrowserRouter([
-  { path: "/", element: <App /> },
-  { path: "/login", element: <LoginPage /> },
-  { path: "/dashboard", element: <DashboardPage /> },
+  {
+    path: "/",
+    element: (
+      <Shell>
+        <div style={{ padding: 24 }}>Home</div>
+      </Shell>
+    ),
+  },
+  {
+    path: "/login",
+    element: (
+      <Shell>
+        <LoginPage />
+      </Shell>
+    ),
+  },
+  {
+    path: "/dashboard",
+    element: (
+      <Shell>
+        <ProtectedRoute>
+          <DashboardPage />
+        </ProtectedRoute>
+      </Shell>
+    ),
+  },
 ]);
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
