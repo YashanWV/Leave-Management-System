@@ -1,11 +1,10 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
 import { api } from '../../lib/api';
 
-// ---------- Types ----------
 export type LeaveStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface Leave {
-  id: number;                     // backend uses auto-increment Long
+  id: number;                     
   employeeUsername: string;
   fromDate: string;
   toDate: string;
@@ -14,14 +13,14 @@ export interface Leave {
 }
 
 export interface PageMeta {
-  page: number;        // 0-based
+  page: number;        
   size: number;
   totalPages: number;
   totalElements: number;
-  sort?: string;       // e.g. "id,desc"
+  sort?: string;       
 }
 
-// ---------- Slice State ----------
+
 interface LeavesState {
   items: Leave[];
   pageMeta: PageMeta;
@@ -32,7 +31,6 @@ interface LeavesState {
   createError: string | null;
 }
 
-// ---------- Initial State ----------
 const initialState: LeavesState = {
   items: [],
   pageMeta: { page: 0, size: 10, totalPages: 0, totalElements: 0, sort: 'id,desc' },
@@ -43,9 +41,6 @@ const initialState: LeavesState = {
   createError: null,
 };
 
-// ---------- Thunks ----------
-
-// Create Leave (Employee)
 export const createLeave = createAsyncThunk(
   'leaves/createLeave',
   async (
@@ -61,13 +56,42 @@ export const createLeave = createAsyncThunk(
   }
 );
 
-// Fetch employee's own leaves (future endpoint)
-export const fetchMyLeaves = createAsyncThunk('leaves/fetchMyLeaves', async () => {
-  // return await api.get('/leaves?mine=true')
-  return [] as Leave[];
-});
+export const fetchMyLeaves = createAsyncThunk(
+  'leaves/fetchMyLeaves',
+  async (
+    args: { username: string; page?: number; size?: number; sort?: string },
+    thunkAPI
+  ) => {
+    try {
+      const state = (thunkAPI.getState() as any).leaves as LeavesState;
+      const page = args.page ?? state.pageMeta.page ?? 0;
+      const size = args.size ?? state.pageMeta.size ?? 10;
+      const sort = args.sort ?? state.pageMeta.sort ?? 'id,desc';
 
-// Admin: fetch all leaves with pagination
+      // backend expects "username" (your controller uses params={"username"})
+      const res = await api.getPage('/leaves', {
+        username: args.username,
+        page,
+        size,
+        sort,
+      });
+
+      const content = res.content as Leave[];
+      const meta: PageMeta = {
+        page: res.number,
+        size: res.size,
+        totalPages: res.totalPages,
+        totalElements: res.totalElements,
+        sort,
+      };
+      return { content, meta };
+    } catch (err: any) {
+      return thunkAPI.rejectWithValue(err.message || 'Failed to load my leaves');
+    }
+  }
+);
+
+
 export const fetchAllLeaves = createAsyncThunk(
   'leaves/fetchAllLeaves',
   async (
@@ -98,7 +122,6 @@ export const fetchAllLeaves = createAsyncThunk(
   }
 );
 
-// ---------- Slice ----------
 const leavesSlice = createSlice({
   name: 'leaves',
   initialState,
@@ -107,7 +130,6 @@ const leavesSlice = createSlice({
       state.creating = false;
       state.createError = null;
     },
-    // helpful for local updates (e.g., optimistic UI)
     addLocal(state, action: PayloadAction<Leave>) {
       state.items.unshift(action.payload);
     },
@@ -128,10 +150,24 @@ const leavesSlice = createSlice({
         state.createError = action.payload || 'Create failed';
       });
 
-    // Employee list (future)
-    builder.addCase(fetchMyLeaves.fulfilled, (state, action) => {
-      state.items = action.payload;
-    });
+    // Employee list 
+    builder
+  .addCase(fetchMyLeaves.pending, (state) => {
+    state.loadingList = true;
+    state.listError = null;
+  })
+  .addCase(
+    fetchMyLeaves.fulfilled,
+    (state, action: PayloadAction<{ content: Leave[]; meta: PageMeta }>) => {
+      state.loadingList = false;
+      state.items = action.payload.content;
+      state.pageMeta = action.payload.meta;
+    }
+  )
+  .addCase(fetchMyLeaves.rejected, (state, action: any) => {
+    state.loadingList = false;
+    state.listError = action.payload || 'Failed to load';
+  });
 
     // Admin list (paged)
     builder
@@ -154,6 +190,5 @@ const leavesSlice = createSlice({
   },
 });
 
-// ---------- Exports ----------
 export const { resetCreate, addLocal } = leavesSlice.actions;
 export default leavesSlice.reducer;
