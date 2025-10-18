@@ -361,6 +361,16 @@ Response:
 }
 ```
 
+### Admin – Approve / Reject (Frontend)
+- Buttons on **All Leaves** page (PENDING only)
+- Calls:
+  - `PUT /api/leaves/{id}/approve`
+  - `PUT /api/leaves/{id}/reject`
+- Redux thunks:
+  - `approveLeave({ id })`
+  - `rejectLeave({ id })`
+- On success, the row is updated inline (status badge changes).
+
 
 
 

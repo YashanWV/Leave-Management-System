@@ -171,6 +171,30 @@ export const deleteLeaveAsAdmin = createAsyncThunk(
   }
 );
 
+export const approveLeave = createAsyncThunk(
+  'leaves/approveLeave',
+  async ({ id }: { id: number }, thunkAPI) => {
+    try {
+      const res = await api.put(`/leaves/${id}/approve`, {}); // backend returns updated LeaveResponse
+      return res as Leave;
+    } catch (err: any) {
+      return thunkAPI.rejectWithValue(err.message || 'Failed to approve leave');
+    }
+  }
+);
+
+export const rejectLeave = createAsyncThunk(
+  'leaves/rejectLeave',
+  async ({ id }: { id: number }, thunkAPI) => {
+    try {
+      const res = await api.put(`/leaves/${id}/reject`, {});
+      return res as Leave;
+    } catch (err: any) {
+      return thunkAPI.rejectWithValue(err.message || 'Failed to reject leave');
+    }
+  }
+);
+
 const leavesSlice = createSlice({
   name: 'leaves',
   initialState,
@@ -264,6 +288,25 @@ const leavesSlice = createSlice({
         })
         .addCase(deleteLeaveAsAdmin.rejected, (state, action: any) => {
             state.listError = action.payload || 'Delete failed';
+        });
+
+    builder
+        // approve
+        .addCase(approveLeave.fulfilled, (state, action: PayloadAction<Leave>) => {
+            const idx = state.items.findIndex(l => l.id === action.payload.id);
+            if (idx >= 0) state.items[idx] = action.payload; // status becomes APPROVED
+        })
+        .addCase(approveLeave.rejected, (state, action: any) => {
+            state.listError = action.payload || 'Approve failed';
+        })
+
+        // reject
+        .addCase(rejectLeave.fulfilled, (state, action: PayloadAction<Leave>) => {
+            const idx = state.items.findIndex(l => l.id === action.payload.id);
+            if (idx >= 0) state.items[idx] = action.payload; // status becomes REJECTED
+        })
+        .addCase(rejectLeave.rejected, (state, action: any) => {
+            state.listError = action.payload || 'Reject failed';
         });
 
   },

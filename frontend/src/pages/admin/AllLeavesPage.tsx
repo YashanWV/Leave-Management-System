@@ -4,6 +4,8 @@ import { useAppDispatch, useAppSelector } from "../../hooks";
 import {
   fetchAllLeaves,
   deleteLeaveAsAdmin,
+  approveLeave,
+  rejectLeave,
 } from "../../features/leaves/leaveSlice";
 
 type SortKey = "id" | "employeeUsername" | "fromDate" | "toDate" | "status";
@@ -46,6 +48,28 @@ export default function AllLeavesPage() {
       // dispatch(fetchAllLeaves({ page: pageMeta.page, sort: pageMeta.sort }));
     } catch (e: any) {
       alert(e?.message || "Failed to cancel leave");
+    }
+  };
+
+  const onApprove = async (id: number, status: string) => {
+    if (status !== "PENDING") return;
+    const ok = window.confirm(`Approve leave #${id}?`);
+    if (!ok) return;
+    try {
+      await dispatch(approveLeave({ id })).unwrap();
+    } catch (e: any) {
+      alert(e?.message || "Approve failed");
+    }
+  };
+
+  const onReject = async (id: number, status: string) => {
+    if (status !== "PENDING") return;
+    const ok = window.confirm(`Reject leave #${id}?`);
+    if (!ok) return;
+    try {
+      await dispatch(rejectLeave({ id })).unwrap();
+    } catch (e: any) {
+      alert(e?.message || "Reject failed");
     }
   };
 
@@ -144,12 +168,14 @@ export default function AllLeavesPage() {
                       <button
                         className="btn btn-sm btn-outline-success"
                         disabled={l.status !== "PENDING"}
+                        onClick={() => onApprove(l.id, l.status)}
                       >
                         Approve
                       </button>
                       <button
                         className="btn btn-sm btn-outline-danger"
                         disabled={l.status !== "PENDING"}
+                        onClick={() => onReject(l.id, l.status)}
                       >
                         Reject
                       </button>
