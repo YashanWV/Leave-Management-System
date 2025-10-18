@@ -289,6 +289,13 @@ Response:
 }
 ```
 
+### Employee – Edit PENDING leave (Frontend)
+- Button “Edit” appears on PENDING rows in **My Leaves**.
+- Opens modal to change `fromDate`, `toDate`, `reason`.
+- Calls `PUT /api/leaves/{id}?username=<currentUser>`.
+- Redux thunk: `updateMyLeave({ id, username, fromDate, toDate, reason })`.
+- On success, the row updates in-place.
+
 
 
 

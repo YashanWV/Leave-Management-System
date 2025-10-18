@@ -1,7 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import dayjs from "dayjs";
 import { useAppDispatch, useAppSelector } from "../../hooks";
-import { fetchMyLeaves } from "../../features/leaves/leaveSlice";
+import {
+  fetchMyLeaves,
+  updateMyLeave,
+  type Leave,
+} from "../../features/leaves/leaveSlice";
 
 type SortKey = "id" | "fromDate" | "toDate" | "status";
 
@@ -11,6 +15,14 @@ export default function MyLeavesPage() {
   const { items, pageMeta, loadingList, listError } = useAppSelector(
     (s) => s.leaves
   );
+
+  // --- Local state for modal ---
+  const [editing, setEditing] = useState<Leave | null>(null);
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [reason, setReason] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     if (username) {
@@ -36,6 +48,55 @@ export default function MyLeavesPage() {
     const newDir =
       field === key && dir.toLowerCase() === "asc" ? "desc" : "asc";
     dispatch(fetchMyLeaves({ username, page: 0, sort: `${key},${newDir}` }));
+  };
+
+  // --- Open modal with prefilled values ---
+  const startEdit = (row: Leave) => {
+    setEditing(row);
+    setFromDate(dayjs(row.fromDate).format("YYYY-MM-DD"));
+    setToDate(dayjs(row.toDate).format("YYYY-MM-DD"));
+    setReason(row.reason);
+    setFormError(null);
+  };
+
+  const closeModal = () => {
+    if (submitting) return;
+    setEditing(null);
+  };
+
+  const canSave = useMemo(() => {
+    if (!fromDate || !toDate || !reason.trim()) return false;
+    if (dayjs(fromDate).isAfter(dayjs(toDate))) return false;
+    return true;
+  }, [fromDate, toDate, reason]);
+
+  // --- Submit update ---
+  const submit = async () => {
+    if (!editing || !username) return;
+    if (!canSave) {
+      setFormError(
+        "Please check dates and reason (fromDate must be before or equal to toDate)."
+      );
+      return;
+    }
+    try {
+      setSubmitting(true);
+      setFormError(null);
+      await dispatch(
+        updateMyLeave({
+          id: editing.id,
+          username,
+          fromDate,
+          toDate,
+          reason: reason.trim(),
+        })
+      ).unwrap();
+      setSubmitting(false);
+      setEditing(null); // close on success
+    } catch (e: any) {
+      setSubmitting(false);
+      setFormError(e?.message || "Update failed");
+    }
   };
 
   return (
@@ -80,12 +141,13 @@ export default function MyLeavesPage() {
                   currentSort={pageMeta.sort}
                   onClick={toggleSort}
                 />
+                <th style={{ width: 120 }}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {loadingList && (
                 <tr>
-                  <td colSpan={5} className="text-muted">
+                  <td colSpan={6} className="text-muted">
                     Loading…
                   </td>
                 </tr>
@@ -93,7 +155,7 @@ export default function MyLeavesPage() {
 
               {!loadingList && items.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="text-muted">
+                  <td colSpan={6} className="text-muted">
                     No leaves yet.
                   </td>
                 </tr>
@@ -119,6 +181,15 @@ export default function MyLeavesPage() {
                         {l.status}
                       </span>
                     </td>
+                    <td className="d-flex gap-2">
+                      <button
+                        className="btn btn-sm btn-outline-primary"
+                        disabled={l.status !== "PENDING"}
+                        onClick={() => startEdit(l)}
+                      >
+                        Edit
+                      </button>
+                    </td>
                   </tr>
                 ))}
             </tbody>
@@ -126,7 +197,7 @@ export default function MyLeavesPage() {
         </div>
 
         {/* Pagination */}
-        <div className="d-flex justify-content-between align-items-center">
+        <div className="d-flex justify-content-between align-items-center mt-2">
           <div className="btn-group">
             <button
               className="btn btn-sm btn-outline-secondary"
@@ -161,6 +232,83 @@ export default function MyLeavesPage() {
           <div className="text-muted small">Sorted by: {pageMeta.sort}</div>
         </div>
       </div>
+
+      {/* Modal */}
+      {editing && (
+        <div
+          className="modal fade show"
+          style={{ display: "block", background: "rgba(0,0,0,.5)" }}
+        >
+          <div className="modal-dialog">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Edit Leave #{editing.id}</h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={closeModal}
+                  disabled={submitting}
+                />
+              </div>
+              <div className="modal-body">
+                {formError && (
+                  <div className="alert alert-danger">{formError}</div>
+                )}
+                <div className="row g-3">
+                  <div className="col-md-6">
+                    <label className="form-label">From</label>
+                    <input
+                      type="date"
+                      className="form-control"
+                      value={fromDate}
+                      onChange={(e) => setFromDate(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label">To</label>
+                    <input
+                      type="date"
+                      className="form-control"
+                      value={toDate}
+                      onChange={(e) => setToDate(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="col-12">
+                    <label className="form-label">Reason</label>
+                    <textarea
+                      className="form-control"
+                      rows={3}
+                      maxLength={500}
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      required
+                    />
+                    <div className="form-text">Max 500 characters</div>
+                  </div>
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button
+                  className="btn btn-secondary"
+                  onClick={closeModal}
+                  disabled={submitting}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="btn btn-primary"
+                  onClick={submit}
+                  disabled={!canSave || submitting}
+                >
+                  {submitting ? "Saving…" : "Save changes"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

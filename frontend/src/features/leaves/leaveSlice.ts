@@ -41,6 +41,14 @@ const initialState: LeavesState = {
   createError: null,
 };
 
+export interface LeaveUpdatePayload {
+  id: number;
+  username: string;
+  fromDate: string;
+  toDate: string;
+  reason: string;
+}
+
 export const createLeave = createAsyncThunk(
   'leaves/createLeave',
   async (
@@ -122,6 +130,23 @@ export const fetchAllLeaves = createAsyncThunk(
   }
 );
 
+export const updateMyLeave = createAsyncThunk(
+  'leaves/updateMyLeave',
+  async (payload: LeaveUpdatePayload, thunkAPI) => {
+    try {
+      const { id, username, fromDate, toDate, reason } = payload;
+      const res = await api.put(`/leaves/${id}?username=${encodeURIComponent(username)}`, {
+        fromDate,
+        toDate,
+        reason,
+      });
+      return res as Leave; // backend returns LeaveResponse
+    } catch (err: any) {
+      return thunkAPI.rejectWithValue(err.message || 'Failed to update leave');
+    }
+  }
+);
+
 const leavesSlice = createSlice({
   name: 'leaves',
   initialState,
@@ -187,6 +212,17 @@ const leavesSlice = createSlice({
         state.loadingList = false;
         state.listError = action.payload || 'Failed to load';
       });
+
+    builder
+        .addCase(updateMyLeave.fulfilled, (state, action: PayloadAction<Leave>) => {
+            // replace the updated row in items
+            const idx = state.items.findIndex((l) => l.id === action.payload.id);
+            if (idx >= 0) state.items[idx] = action.payload;
+        })
+        .addCase(updateMyLeave.rejected, (state, action: any) => {
+            state.listError = action.payload || 'Update failed';
+  });
+
   },
 });
 
