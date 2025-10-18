@@ -26,5 +26,15 @@
 // .password(encoder.encode("emp123"))
 // .role(AppUser.Role.EMPLOYEE)
 // .build()));
+// repo.findById("admin2").orElseGet(() -> repo.save(AppUser.builder()
+// .username("admin2")
+// .password(encoder.encode("admin456"))
+// .role(AppUser.Role.ADMIN)
+// .build()));
+// repo.findById("employee2").orElseGet(() -> repo.save(AppUser.builder()
+// .username("employee2")
+// .password(encoder.encode("emp456"))
+// .role(AppUser.Role.EMPLOYEE)
+// .build()));
 // }
 // }

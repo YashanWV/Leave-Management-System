@@ -110,4 +110,91 @@ Response:
 - `authSlice` keeps `{isAuthenticated, username, role, token}` (persisted in localStorage).
 - `leavesSlice` manages `{items, creating, createError}` and the `createLeave` thunk.
 
-**Run**
+## Admin – List All Leaves (GET /api/leaves)
+
+Supports pagination & sorting via standard Spring Data parameters:
+- `page` (0-based), `size`
+- `sort` (e.g., `sort=id,desc`)
+
+### Endpoint
+GET: http://localhost:8080/api/leaves
+Response:
+```json
+{
+    "content": [
+        {
+            "id": 6,
+            "employeeUsername": "employee2",
+            "fromDate": "2025-11-02",
+            "toDate": "2025-11-05",
+            "reason": "Abroad",
+            "status": "PENDING"
+        },
+        {
+            "id": 5,
+            "employeeUsername": "employee2",
+            "fromDate": "2025-11-21",
+            "toDate": "2025-11-23",
+            "reason": "Private Reason.",
+            "status": "PENDING"
+        },
+        {
+            "id": 4,
+            "employeeUsername": "employee",
+            "fromDate": "2025-11-01",
+            "toDate": "2025-11-05",
+            "reason": "Private Reason.",
+            "status": "PENDING"
+        },
+        {
+            "id": 3,
+            "employeeUsername": "employee",
+            "fromDate": "2025-10-05",
+            "toDate": "2025-10-10",
+            "reason": "Abroad",
+            "status": "PENDING"
+        },
+        {
+            "id": 2,
+            "employeeUsername": "employee",
+            "fromDate": "2025-10-01",
+            "toDate": "2025-10-02",
+            "reason": "Family trip",
+            "status": "PENDING"
+        },
+        {
+            "id": 1,
+            "employeeUsername": "employee",
+            "fromDate": "2025-10-21",
+            "toDate": "2025-10-24",
+            "reason": "Family trip",
+            "status": "PENDING"
+        }
+    ],
+    "pageable": {
+        "pageNumber": 0,
+        "pageSize": 10,
+        "sort": {
+            "sorted": true,
+            "unsorted": false,
+            "empty": false
+        },
+        "offset": 0,
+        "paged": true,
+        "unpaged": false
+    },
+    "totalPages": 1,
+    "totalElements": 6,
+    "last": true,
+    "sort": {
+        "sorted": true,
+        "unsorted": false,
+        "empty": false
+    },
+    "first": true,
+    "numberOfElements": 6,
+    "size": 10,
+    "number": 0,
+    "empty": false
+}
+```

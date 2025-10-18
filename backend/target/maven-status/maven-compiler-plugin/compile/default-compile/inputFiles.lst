@@ -3,6 +3,7 @@
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/config/DataInitializer.java
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/config/SecurityConfig.java
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/controller/AuthController.java
+/Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/controller/LeaveAdminController.java
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/controller/LeaveController.java
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/dto/LeaveCreateRequest.java
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/dto/LeaveResponse.java
@@ -14,5 +15,6 @@
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/repo/AppUserRepository.java
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/repo/LeaveRequestRepository.java
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/service/AuthService.java
+/Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/service/LeaveAdminService.java
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/service/LeaveService.java
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/web/HealthController.java

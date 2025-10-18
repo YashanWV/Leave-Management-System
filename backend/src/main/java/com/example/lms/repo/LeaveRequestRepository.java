@@ -1,6 +1,10 @@
 package com.example.lms.repo;
 
 import com.example.lms.model.LeaveRequest;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -17,4 +21,9 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
               AND l.toDate >= :fromDate
             """)
     boolean existsApprovedOverlap(String employeeUsername, LocalDate fromDate, LocalDate toDate);
+
+    @SuppressWarnings("null")
+    @Override
+    @EntityGraph(attributePaths = { "employee" })
+    Page<LeaveRequest> findAll(Pageable pageable);
 }
