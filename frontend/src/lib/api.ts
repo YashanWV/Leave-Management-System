@@ -26,4 +26,10 @@ export const api = {
 
   del: (path: string) =>
     fetch(`${API_BASE}${path}`, { method: 'DELETE' }).then(handle),
+
+  getPage: (path: string, params: Record<string, string | number | boolean>) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) q.set(k, String(v));
+    return fetch(`${API_BASE}${path}?${q.toString()}`).then(handle);
+  },
 };

@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 
@@ -26,4 +27,11 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
     @Override
     @EntityGraph(attributePaths = { "employee" })
     Page<LeaveRequest> findAll(Pageable pageable);
+
+    @EntityGraph(attributePaths = { "employee" })
+    @Query("""
+            SELECT l FROM LeaveRequest l
+            WHERE l.employee.username = :username
+            """)
+    Page<LeaveRequest> findByEmployeeUsername(@Param("username") String username, Pageable pageable);
 }

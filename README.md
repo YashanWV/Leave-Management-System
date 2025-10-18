@@ -110,12 +110,6 @@ Response:
 - `authSlice` keeps `{isAuthenticated, username, role, token}` (persisted in localStorage).
 - `leavesSlice` manages `{items, creating, createError}` and the `createLeave` thunk.
 
-## Admin – List All Leaves (GET /api/leaves)
-
-Supports pagination & sorting via standard Spring Data parameters:
-- `page` (0-based), `size`
-- `sort` (e.g., `sort=id,desc`)
-
 ### Endpoint
 GET: http://localhost:8080/api/leaves
 Response:
@@ -198,3 +192,70 @@ Response:
     "empty": false
 }
 ```
+
+## Admin – List All Leaves (GET /api/leaves)
+
+Supports pagination & sorting via standard Spring Data parameters:
+- `page` (0-based), `size`
+- `sort` (e.g., `sort=id,desc`)
+
+### GET /api/leaves?username=employeeUsername
+
+Retrieves leave requests for a specific employee.
+
+### Endpoint
+GET: http://localhost:8080/api/leaves?username=employeeUsername
+Response:
+```json
+{
+    "content": [
+        {
+            "id": 6,
+            "employeeUsername": "employee2",
+            "fromDate": "2025-11-02",
+            "toDate": "2025-11-05",
+            "reason": "Abroad",
+            "status": "PENDING"
+        },
+        {
+            "id": 5,
+            "employeeUsername": "employee2",
+            "fromDate": "2025-11-21",
+            "toDate": "2025-11-23",
+            "reason": "Private Reason.",
+            "status": "PENDING"
+        }
+    ],
+    "pageable": {
+        "pageNumber": 0,
+        "pageSize": 10,
+        "sort": {
+            "sorted": true,
+            "unsorted": false,
+            "empty": false
+        },
+        "offset": 0,
+        "paged": true,
+        "unpaged": false
+    },
+    "last": true,
+    "totalPages": 1,
+    "totalElements": 2,
+    "first": true,
+    "numberOfElements": 2,
+    "sort": {
+        "sorted": true,
+        "unsorted": false,
+        "empty": false
+    },
+    "size": 10,
+    "number": 0,
+    "empty": false
+}
+```
+
+
+
+
+
+
