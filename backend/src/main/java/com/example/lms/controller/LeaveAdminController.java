@@ -23,4 +23,15 @@ public class LeaveAdminController {
             @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(leaveAdminService.listAll(pageable));
     }
+
+    @GetMapping(value = "/leaves", params = { "id" })
+    public ResponseEntity<?> getOne(@RequestParam(required = true) Long id) {
+        try {
+            LeaveResponse resp = leaveAdminService.getById(id);
+            return ResponseEntity.ok(resp);
+        } catch (IllegalArgumentException ex) {
+            // Leave not found
+            return ResponseEntity.status(404).body("Leave not found");
+        }
+    }
 }

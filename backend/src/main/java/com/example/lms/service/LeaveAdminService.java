@@ -30,4 +30,18 @@ public class LeaveAdminService {
                 l.getReason(),
                 l.getStatus()));
     }
+
+    public LeaveResponse getById(Long id) {
+        LeaveRequest l = leaveRepo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Leave not found"));
+
+        return new LeaveResponse(
+                l.getId(),
+                l.getEmployee().getUsername(),
+                l.getFromDate(),
+                l.getToDate(),
+                l.getReason(),
+                l.getStatus());
+    }
+
 }

@@ -5,7 +5,10 @@ import com.example.lms.model.LeaveRequest;
 import com.example.lms.repo.LeaveRequestRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 @Service
 @RequiredArgsConstructor
@@ -35,4 +38,5 @@ public class LeaveEmployeeService {
                 l.getReason(),
                 l.getStatus()));
     }
+
 }

@@ -253,6 +253,20 @@ Response:
     "empty": false
 }
 ```
+### GET /api/leaves/{id}
+Retrieve a single leave by id.
+
+Ressponse:
+```json
+{
+    "id": 2,
+    "employeeUsername": "employee",
+    "fromDate": "2025-10-01",
+    "toDate": "2025-10-02",
+    "reason": "Family trip",
+    "status": "PENDING"
+}
+```
 
 
 

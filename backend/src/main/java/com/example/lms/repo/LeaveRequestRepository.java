@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
 public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long> {
 
@@ -34,4 +35,9 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
             WHERE l.employee.username = :username
             """)
     Page<LeaveRequest> findByEmployeeUsername(@Param("username") String username, Pageable pageable);
+
+    @SuppressWarnings("null")
+    @EntityGraph(attributePaths = "employee")
+    Optional<LeaveRequest> findById(Long id);
+
 }
