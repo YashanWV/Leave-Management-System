@@ -147,6 +147,30 @@ export const updateMyLeave = createAsyncThunk(
   }
 );
 
+export const deleteMyLeave = createAsyncThunk(
+  'leaves/deleteMyLeave',
+  async ({ id, username }: { id: number; username: string }, thunkAPI) => {
+    try {
+      await api.del(`/leaves/${id}?username=${encodeURIComponent(username)}`);
+      return { id };
+    } catch (err: any) {
+      return thunkAPI.rejectWithValue(err.message || 'Failed to delete leave');
+    }
+  }
+);
+
+export const deleteLeaveAsAdmin = createAsyncThunk(
+  'leaves/deleteLeaveAsAdmin',
+  async ({ id }: { id: number }, thunkAPI) => {
+    try {
+      await api.del(`/leaves/${id}`);
+      return { id };
+    } catch (err: any) {
+      return thunkAPI.rejectWithValue(err.message || 'Failed to delete leave');
+    }
+  }
+);
+
 const leavesSlice = createSlice({
   name: 'leaves',
   initialState,
@@ -221,7 +245,26 @@ const leavesSlice = createSlice({
         })
         .addCase(updateMyLeave.rejected, (state, action: any) => {
             state.listError = action.payload || 'Update failed';
-  });
+        });
+
+    builder
+        // employee delete
+        .addCase(deleteMyLeave.fulfilled, (state, action: PayloadAction<{ id: number }>) => {
+            state.items = state.items.filter((l) => l.id !== action.payload.id);
+            // optional: state.pageMeta.totalElements = Math.max(0, state.pageMeta.totalElements - 1);
+        })
+        .addCase(deleteMyLeave.rejected, (state, action: any) => {
+            state.listError = action.payload || 'Delete failed';
+        })
+
+        // admin delete
+        .addCase(deleteLeaveAsAdmin.fulfilled, (state, action: PayloadAction<{ id: number }>) => {
+            state.items = state.items.filter((l) => l.id !== action.payload.id);
+            // optional: state.pageMeta.totalElements = Math.max(0, state.pageMeta.totalElements - 1);
+        })
+        .addCase(deleteLeaveAsAdmin.rejected, (state, action: any) => {
+            state.listError = action.payload || 'Delete failed';
+        });
 
   },
 });

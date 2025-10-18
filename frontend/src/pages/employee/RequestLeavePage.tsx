@@ -67,12 +67,12 @@ export default function RequestLeavePage() {
             <textarea
               className="form-control"
               rows={3}
-              maxLength={500}
+              maxLength={100}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               required
             />
-            <div className="form-text">Max 500 characters</div>
+            <div className="form-text">Max 100 characters</div>
           </div>
 
           <div className="col-12 d-flex gap-2">

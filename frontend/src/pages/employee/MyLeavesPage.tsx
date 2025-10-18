@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from "../../hooks";
 import {
   fetchMyLeaves,
   updateMyLeave,
+  deleteMyLeave,
   type Leave,
 } from "../../features/leaves/leaveSlice";
 
@@ -99,6 +100,22 @@ export default function MyLeavesPage() {
     }
   };
 
+  const cancelLeave = async (row: Leave) => {
+    if (!username) return;
+    if (row.status !== "PENDING") return;
+    const ok = window.confirm(
+      `Cancel leave #${row.id}? This cannot be undone.`
+    );
+    if (!ok) return;
+    try {
+      await dispatch(deleteMyLeave({ id: row.id, username })).unwrap();
+      // Optional: If you want server-truth page meta, re-fetch current page:
+      // dispatch(fetchMyLeaves({ username, page: pageMeta.page, sort: pageMeta.sort }));
+    } catch (e: any) {
+      alert(e?.message || "Failed to cancel leave");
+    }
+  };
+
   return (
     <div className="card shadow-sm">
       <div className="card-header d-flex align-items-center justify-content-between">
@@ -188,6 +205,13 @@ export default function MyLeavesPage() {
                         onClick={() => startEdit(l)}
                       >
                         Edit
+                      </button>
+                      <button
+                        className="btn btn-sm btn-outline-danger"
+                        disabled={l.status !== "PENDING"}
+                        onClick={() => cancelLeave(l)}
+                      >
+                        Cancel
                       </button>
                     </td>
                   </tr>
@@ -285,7 +309,7 @@ export default function MyLeavesPage() {
                       onChange={(e) => setReason(e.target.value)}
                       required
                     />
-                    <div className="form-text">Max 500 characters</div>
+                    <div className="form-text">Max 100 characters</div>
                   </div>
                 </div>
               </div>

@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 import dayjs from "dayjs";
 import { useAppDispatch, useAppSelector } from "../../hooks";
-import { fetchAllLeaves } from "../../features/leaves/leaveSlice";
+import {
+  fetchAllLeaves,
+  deleteLeaveAsAdmin,
+} from "../../features/leaves/leaveSlice";
 
 type SortKey = "id" | "employeeUsername" | "fromDate" | "toDate" | "status";
 
@@ -31,6 +34,19 @@ export default function AllLeavesPage() {
     const newDir =
       field === key && dir.toLowerCase() === "asc" ? "desc" : "asc";
     dispatch(fetchAllLeaves({ page: 0, sort: `${key},${newDir}` }));
+  };
+
+  const cancelAsAdmin = async (id: number, status: string) => {
+    if (status !== "PENDING") return;
+    const ok = window.confirm(`Admin: cancel leave #${id}?`);
+    if (!ok) return;
+    try {
+      await dispatch(deleteLeaveAsAdmin({ id })).unwrap();
+      // Optional: re-fetch current page to refresh totals:
+      // dispatch(fetchAllLeaves({ page: pageMeta.page, sort: pageMeta.sort }));
+    } catch (e: any) {
+      alert(e?.message || "Failed to cancel leave");
+    }
   };
 
   return (
@@ -136,6 +152,13 @@ export default function AllLeavesPage() {
                         disabled={l.status !== "PENDING"}
                       >
                         Reject
+                      </button>
+                      <button
+                        className="btn btn-sm btn-outline-danger"
+                        disabled={l.status !== "PENDING"}
+                        onClick={() => cancelAsAdmin(l.id, l.status)}
+                      >
+                        Cancel
                       </button>
                     </td>
                   </tr>

@@ -310,6 +310,20 @@ Cancel (delete) a leave if status is **PENDING**.
 - `403 Forbidden` — employee not owner (employee endpoint)
 - `409 Conflict` — status not PENDING
 
+### Cancel/Delete Leave (Frontend)
+
+- **Employee**: “Cancel” button on PENDING rows in **My Leaves**  
+  - Calls `DELETE /api/leaves/{id}?username={currentUser}`
+  - Redux thunk: `deleteMyLeave({ id, username })`
+  - Optimistically removes row from table; optional re-fetch to sync pagination totals
+
+- **Admin**: “Delete” on PENDING rows in **All Leaves**  
+  - Calls `DELETE /api/leaves/{id}`
+  - Redux thunk: `deleteLeaveAsAdmin({ id })`
+  - Optimistically removes row; optional re-fetch for totals
+
+Each button shows a confirm dialog before the request.
+
 
 
 
