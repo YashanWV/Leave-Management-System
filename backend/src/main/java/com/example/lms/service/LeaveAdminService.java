@@ -2,6 +2,7 @@ package com.example.lms.service;
 
 import com.example.lms.dto.LeaveResponse;
 import com.example.lms.model.LeaveRequest;
+import com.example.lms.model.LeaveStatus;
 import com.example.lms.repo.LeaveRequestRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
@@ -42,6 +43,17 @@ public class LeaveAdminService {
                 l.getToDate(),
                 l.getReason(),
                 l.getStatus());
+    }
+
+    public void cancelPendingAsAdmin(Long id) {
+        LeaveRequest entity = leaveRepo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Leave not found"));
+
+        if (entity.getStatus() != LeaveStatus.PENDING) {
+            throw new IllegalStateException("Only PENDING leaves can be cancelled");
+        }
+
+        leaveRepo.delete(entity);
     }
 
 }

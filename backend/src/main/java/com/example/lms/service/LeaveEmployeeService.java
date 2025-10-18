@@ -74,4 +74,19 @@ public class LeaveEmployeeService {
                 saved.getStatus());
     }
 
+    public void cancelPendingByOwner(Long id, String username) {
+        LeaveRequest entity = leaveRepo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Leave not found"));
+
+        if (!entity.getEmployee().getUsername().equals(username)) {
+            throw new SecurityException("Forbidden: not the owner of this leave");
+        }
+
+        if (entity.getStatus() != LeaveStatus.PENDING) {
+            throw new IllegalStateException("Only PENDING leaves can be cancelled");
+        }
+
+        leaveRepo.delete(entity);
+    }
+
 }

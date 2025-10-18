@@ -44,4 +44,21 @@ public class LeaveEmployeeController {
         }
     }
 
+    @DeleteMapping(value = "/leaves/{id}", params = { "username" })
+    public ResponseEntity<?> deleteMine(
+            @PathVariable Long id,
+            @RequestParam String username) {
+
+        try {
+            leaveEmployeeService.cancelPendingByOwner(id, username);
+            return ResponseEntity.noContent().build(); // 204
+        } catch (IllegalArgumentException ex) { // not found
+            return ResponseEntity.status(404).body(ex.getMessage());
+        } catch (SecurityException ex) { // not owner
+            return ResponseEntity.status(403).body(ex.getMessage());
+        } catch (IllegalStateException ex) { // not pending
+            return ResponseEntity.status(409).body(ex.getMessage());
+        }
+    }
+
 }

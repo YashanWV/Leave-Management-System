@@ -296,6 +296,20 @@ Response:
 - Redux thunk: `updateMyLeave({ id, username, fromDate, toDate, reason })`.
 - On success, the row updates in-place.
 
+### DELETE /api/leaves/{id}
+Cancel (delete) a leave if status is **PENDING**.
+
+- **Employee**: `DELETE /api/leaves/{id}?username={employeeUsername}`  
+  - Only the owner can cancel their own PENDING leave.
+- **Admin**: `DELETE /api/leaves/{id}`  
+  - May cancel any PENDING leave.
+
+**Responses**
+- `204 No Content` — deleted
+- `404 Not Found` — leave not found
+- `403 Forbidden` — employee not owner (employee endpoint)
+- `409 Conflict` — status not PENDING
+
 
 
 

@@ -34,4 +34,16 @@ public class LeaveAdminController {
             return ResponseEntity.status(404).body("Leave not found");
         }
     }
+
+    @DeleteMapping(value = "leaves/{id}", params = "!username")
+    public ResponseEntity<?> deleteAsAdmin(@PathVariable Long id) {
+        try {
+            leaveAdminService.cancelPendingAsAdmin(id);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException ex) { // not found
+            return ResponseEntity.status(404).body(ex.getMessage());
+        } catch (IllegalStateException ex) { // not pending
+            return ResponseEntity.status(409).body(ex.getMessage());
+        }
+    }
 }
