@@ -56,4 +56,44 @@ public class LeaveAdminService {
         leaveRepo.delete(entity);
     }
 
+    public LeaveResponse approve(Long id) {
+        LeaveRequest entity = leaveRepo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Leave not found"));
+
+        if (entity.getStatus() != LeaveStatus.PENDING) {
+            throw new IllegalStateException("Only PENDING leaves can be approved");
+        }
+
+        entity.setStatus(LeaveStatus.APPROVED);
+        LeaveRequest saved = leaveRepo.save(entity);
+
+        return new LeaveResponse(
+                saved.getId(),
+                saved.getEmployee().getUsername(),
+                saved.getFromDate(),
+                saved.getToDate(),
+                saved.getReason(),
+                saved.getStatus());
+    }
+
+    public LeaveResponse reject(Long id) {
+        LeaveRequest entity = leaveRepo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Leave not found"));
+
+        if (entity.getStatus() != LeaveStatus.PENDING) {
+            throw new IllegalStateException("Only PENDING leaves can be rejected");
+        }
+
+        entity.setStatus(LeaveStatus.REJECTED);
+        LeaveRequest saved = leaveRepo.save(entity);
+
+        return new LeaveResponse(
+                saved.getId(),
+                saved.getEmployee().getUsername(),
+                saved.getFromDate(),
+                saved.getToDate(),
+                saved.getReason(),
+                saved.getStatus());
+    }
+
 }

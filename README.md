@@ -324,6 +324,43 @@ Cancel (delete) a leave if status is **PENDING**.
 
 Each button shows a confirm dialog before the request.
 
+### Admin – Approve/Reject
+- `PUT /api/leaves/{id}/approve` → sets status to `APPROVED` (only if current is `PENDING`)
+- `PUT /api/leaves/{id}/reject`  → sets status to `REJECTED` (only if current is `PENDING`)
+
+**Responses**
+- 200 OK → updated `LeaveResponse`
+- 404 Not Found → leave does not exist
+- 409 Conflict → status is not `PENDING`
+
+### PUT /api/leaves/{id}/approve
+
+Response:
+```json
+{
+    "id": 3,
+    "employeeUsername": "employee",
+    "fromDate": "2025-10-05",
+    "toDate": "2025-10-10",
+    "reason": "Abroad",
+    "status": "APPROVED"
+}
+```
+
+### PUT /api/leaves/{id}/reject
+
+Response:
+```json
+{
+    "id": 6,
+    "employeeUsername": "employee2",
+    "fromDate": "2025-11-02",
+    "toDate": "2025-11-05",
+    "reason": "Abroad",
+    "status": "REJECTED"
+}
+```
+
 
 
 

@@ -46,4 +46,28 @@ public class LeaveAdminController {
             return ResponseEntity.status(409).body(ex.getMessage());
         }
     }
+
+    @PutMapping("/leaves/{id}/approve")
+    public ResponseEntity<?> approve(@PathVariable Long id) {
+        try {
+            LeaveResponse resp = leaveAdminService.approve(id);
+            return ResponseEntity.ok(resp);
+        } catch (IllegalArgumentException ex) { // not found
+            return ResponseEntity.status(404).body(ex.getMessage());
+        } catch (IllegalStateException ex) { // not pending
+            return ResponseEntity.status(409).body(ex.getMessage());
+        }
+    }
+
+    @PutMapping("/leaves/{id}/reject")
+    public ResponseEntity<?> reject(@PathVariable Long id) {
+        try {
+            LeaveResponse resp = leaveAdminService.reject(id);
+            return ResponseEntity.ok(resp);
+        } catch (IllegalArgumentException ex) { // not found
+            return ResponseEntity.status(404).body(ex.getMessage());
+        } catch (IllegalStateException ex) { // not pending
+            return ResponseEntity.status(409).body(ex.getMessage());
+        }
+    }
 }
