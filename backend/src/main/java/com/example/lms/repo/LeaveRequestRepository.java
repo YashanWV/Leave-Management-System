@@ -5,7 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.time.LocalDate;
-import java.util.UUID;
 
 public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long> {
 

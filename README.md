@@ -89,3 +89,25 @@ Response:
     "status": "PENDING"
 }   
 ```
+
+## Frontend UI (Bootstrap) & Roles
+
+- Global layout with **Navbar** (user + role + logout) and **Sidebar**.
+- **Role-based menus**:
+  - EMPLOYEE: Request Leave, My Leaves
+  - ADMIN: All Leaves
+- **Create Leave** form posts to `POST /api/leaves`.
+- Tables styled with Bootstrap.
+
+**Pages**
+- `/login` — public
+- `/dashboard` — authenticated
+- `/leaves/request` — EMPLOYEE only
+- `/leaves/mine` — EMPLOYEE only
+- `/leaves/all` — ADMIN only
+
+**State management (Redux Toolkit)**
+- `authSlice` keeps `{isAuthenticated, username, role, token}` (persisted in localStorage).
+- `leavesSlice` manages `{items, creating, createError}` and the `createLeave` thunk.
+
+**Run**
