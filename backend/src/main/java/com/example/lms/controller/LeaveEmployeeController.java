@@ -26,4 +26,22 @@ public class LeaveEmployeeController {
         return ResponseEntity.ok(leaveEmployeeService.listAll(username, pageable));
     }
 
+    @PutMapping(value = "/leaves/{id}", params = { "username" })
+    public ResponseEntity<?> updateMine(
+            @PathVariable Long id,
+            @RequestParam String username,
+            @RequestBody @jakarta.validation.Valid com.example.lms.dto.LeaveUpdateRequest req) {
+
+        try {
+            var resp = leaveEmployeeService.updatePendingByOwner(id, username, req);
+            return ResponseEntity.ok(resp);
+        } catch (IllegalArgumentException ex) { // not found / bad dates
+            return ResponseEntity.badRequest().body(ex.getMessage());
+        } catch (SecurityException ex) { // not owner
+            return ResponseEntity.status(403).body(ex.getMessage());
+        } catch (IllegalStateException ex) { // not pending
+            return ResponseEntity.status(409).body(ex.getMessage());
+        }
+    }
+
 }

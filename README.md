@@ -267,6 +267,28 @@ Ressponse:
     "status": "PENDING"
 }
 ```
+### PUT /api/leaves/{id}?username=<employeeUsername>
+
+Request Body:
+```json
+{
+  "fromDate": "2025-10-03",
+  "toDate": "2025-10-04",
+  "reason": "Updated Reason"
+}
+```
+Response:
+```json
+{
+    "id": 2,
+    "employeeUsername": "employee",
+    "fromDate": "2025-10-22",
+    "toDate": "2025-10-25",
+    "reason": "Changed plans",
+    "status": "PENDING"
+}
+```
+
 
 
 

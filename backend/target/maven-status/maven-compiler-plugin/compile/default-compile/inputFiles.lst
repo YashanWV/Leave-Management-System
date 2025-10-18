@@ -8,6 +8,7 @@
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/controller/LeaveEmployeeController.java
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/dto/LeaveCreateRequest.java
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/dto/LeaveResponse.java
+/Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/dto/LeaveUpdateRequest.java
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/dto/LoginRequest.java
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/dto/LoginResponse.java
 /Volumes/Docs/Projects/HaulmaticAssignment/Leave-Management-System/backend/src/main/java/com/example/lms/model/AppUser.java
